@@ -46,7 +46,7 @@
     "@types/hast": "3.0.5",
     "@types/html-minifier-terser": "7.0.2",
     "@types/mdast": "4.0.4",
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.11",
     "@typescript/native": "npm:typescript@7.0.2",
     "eslint": "10.15.0",
     "eslint-plugin-astro": "3.2.1",
@@ -68,7 +68,7 @@
     "vitest": "5.1.1"
   },
   "engines": {
-    "node": "26.13.1"
+    "node": "26.14.0"
   },
   "packageManager": "pnpm@12.22.0+sha512.894940a3d9a57dfa6fd373990fb4e41e09c2f2d76d982ed1d75275d39267f988fb4e2d40900cbe9921c68d97c67aa1a1096d276633db248f7b34927ac9ddb7a4"
 }
