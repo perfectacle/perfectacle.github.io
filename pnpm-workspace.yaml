@@ -12,3 +12,7 @@ packageExtensions:
   '@astrojs/astro2tsx':
     dependencies:
       '@emnapi/runtime': ^1.11.3
+
+overrides:
+  # GHSA-crj3-q72p-ggqm, GHSA-7w94-hxwm-gg99; pinned by the audit workflow.
+  '@waline/client@3': 3.17.0
