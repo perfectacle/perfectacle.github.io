@@ -83,16 +83,18 @@ jobs:
         with:
           persist-credentials: false
 
-      # A new advisory fails audit without any file changing. PRs that leave dependencies alone skip it rather than
-      # all failing at once; the daily audit workflow fixes such advisories, and main, dispatch and dependency PRs
-      # still run it.
-      - if: matrix.task == 'audit' && github.event_name == 'pull_request'
+      # A new advisory fails audit without any file changing, so audit compares with the commit the change starts from
+      # and only fails on what the change brings in; the daily audit workflow fixes the rest. Runs that leave
+      # dependencies alone have nothing to compare and skip it.
+      - if: matrix.task == 'audit'
         id: deps
         env:
-          BASE: ${{ github.event.pull_request.base.sha }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before || github.event.repository.default_branch }}
         run: |
           git fetch --no-tags --depth=1 origin "$BASE"
-          if git diff --quiet "$BASE" HEAD -- package.json pnpm-lock.yaml pnpm-workspace.yaml; then
+          base=$(git rev-parse FETCH_HEAD)
+          echo "AUDIT_BASE=$base" >> "$GITHUB_ENV"
+          if git diff --quiet "$base" HEAD -- package.json pnpm-lock.yaml pnpm-workspace.yaml; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
 

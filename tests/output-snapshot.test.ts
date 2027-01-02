@@ -32,3 +32,15 @@ test('hashed asset names, whitespace and gaps between table parts are noise', ()
     '<table><tr><td> <b>x</b></td></tr></table>',
   );
 });
+
+test('how a minifier spells an inlined bundle is noise, but the script being there is not', () => {
+  const before = '<p>a</p><script type="module">f(3942645760)</script><p>b</p>';
+  expect(normalizeOutput(before)).toBe(normalizeOutput(before.replace('3942645760', '0xeb000000')));
+  expect(normalizeOutput(before)).not.toBe(normalizeOutput('<p>a</p><p>b</p>'));
+  expect(normalizeOutput(before)).not.toBe(normalizeOutput(before.replace('<p>b</p>', '<p>c</p>')));
+});
+
+test('data and hand-written inline scripts are content', () => {
+  for (const open of ['<script>', '<script type="application/ld+json">'])
+    expect(normalizeOutput(`${open}1</script>`)).not.toBe(normalizeOutput(`${open}2</script>`));
+});
