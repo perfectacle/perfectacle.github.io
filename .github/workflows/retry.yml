@@ -1,0 +1,48 @@
+name: Retry
+
+# A passing failure (no runner, a network error) would leave a Renovate pull request red until the next rebase, with
+# nobody watching it. So its first failure gets one more run; a second failure is real and stays red. Pull requests
+# by people are left alone.
+on:
+  # Runs main's copy of this file and checks out nothing, so code from a pull request never sees the write token.
+  workflow_run: # zizmor: ignore[dangerous-triggers]
+    workflows: [Pages]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  retry:
+    if: >-
+      github.event.workflow_run.conclusion == 'failure'
+      && github.event.workflow_run.run_attempt == 1
+      && github.event.workflow_run.event == 'pull_request'
+      && github.event.workflow_run.actor.login == 'renovate[bot]'
+      && github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-26.04-arm
+    timeout-minutes: 5
+    permissions:
+      actions: write # re-run the failed run
+      contents: read # read the branch head
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          # Re-running an outdated run would cancel the newer one through their shared concurrency group.
+          head=$(gh api "repos/$GH_REPO/git/ref/heads/$BRANCH" --jq .object.sha) || head=
+          if [ "$head" != "$SHA" ]; then
+            echo "$BRANCH has moved on or is gone; nothing to retry"
+            exit 0
+          fi
+          # A job that never got a runner is cancelled, not failed, so it takes a full re-run to be sure it runs.
+          cancelled=$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID/attempts/1/jobs?per_page=100" \
+            --jq '[.jobs[] | select(.conclusion == "cancelled")] | length')
+          if [ "$cancelled" -gt 0 ]; then
+            gh run rerun "$RUN_ID"
+          else
+            gh run rerun "$RUN_ID" --failed
+          fi

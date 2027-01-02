@@ -425,10 +425,25 @@ jobs:
     needs: [verify, actionlint, zizmor, build, e2e, lighthouse, output-baseline, output-diff]
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 2
+    permissions:
+      contents: read
+      actions: read
     steps:
       - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
         run: exit 1
-      - run: echo ok
+
+      # A job that never got a runner slips past the check above, though the API reports it as cancelled. So ask the
+      # API too. Skips are deliberate here, and deploy waits for this job.
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" \
+            --jq '.jobs[] | select(.name != "ci-ok" and .name != "deploy") | "\(.name): \(.conclusion)"' | tee "$RUNNER_TEMP/jobs.txt"
+          [ -s "$RUNNER_TEMP/jobs.txt" ]
+          if grep -vE ': (success|skipped)$' "$RUNNER_TEMP/jobs.txt"; then
+            echo '::error::the jobs above did not succeed'
+            exit 1
+          fi
 
       # Marks this merge result as verified so the push that lands it on main can skip the checks (see tested).
       # Best effort: without the marker main just re-runs everything, so it must never fail ci-ok.
