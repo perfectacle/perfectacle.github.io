@@ -21,14 +21,14 @@
     "images": "node scripts/convert-images.ts"
   },
   "dependencies": {
-    "@astrojs/markdown-remark": "7.3.10",
+    "@astrojs/markdown-remark": "7.4.0",
     "@waline/client": "3.18.0",
-    "astro": "7.4.13",
+    "astro": "7.5.3",
     "github-slugger": "2.0.0",
     "hast-util-from-html": "2.1.0",
     "hast-util-to-html": "9.0.7",
     "mdast-util-to-string": "4.0.0",
-    "mermaid": "12.3.0",
+    "mermaid": "13.0.0",
     "pagefind": "1.6.0",
     "photoswipe": "5.4.4",
     "rehype-external-links": "3.0.0",
@@ -46,7 +46,7 @@
     "@types/hast": "3.0.5",
     "@types/html-minifier-terser": "7.0.2",
     "@types/mdast": "4.0.4",
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.12",
     "@typescript/native": "npm:typescript@7.1.2",
     "eslint": "10.17.0",
     "eslint-plugin-astro": "3.2.3",
@@ -54,7 +54,7 @@
     "globals": "17.15.1",
     "html-minifier-terser": "7.2.0",
     "jiti": "2.7.0",
-    "lighthouse": "13.6.0",
+    "lighthouse": "13.9.1",
     "lightningcss": "1.33.0",
     "prettier": "3.10.3",
     "prettier-plugin-astro": "1.1.2",
@@ -63,12 +63,12 @@
     "svgo": "4.1.0",
     "terser": "5.51.4",
     "typescript": "npm:@typescript/typescript6@6.0.2",
-    "typescript-eslint": "8.73.0",
+    "typescript-eslint": "8.77.0",
     "vfile": "6.0.3",
     "vitest": "5.1.2"
   },
   "engines": {
-    "node": "26.13.1"
+    "node": "26.15.1"
   },
   "packageManager": "pnpm@12.31.0+sha512.90cdfee8c65ef9820815252693b0ca14d16bb15283fb5729d82b37dc33c46f69a0dc2539c0cca8a7f737a5a1e20a351d630611ce0809504f824daa7e36f4b9d0"
 }
