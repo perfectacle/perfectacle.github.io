@@ -18,7 +18,7 @@ description: npm 의존성·pnpm·Node·GitHub Actions 버전을 추가하거나
 
 ## 절차 — `audit` 이 새 advisory 로 실패했을 때
 
-`audit`(`scripts/audit.ts`)은 파일이 그대로여도 새 advisory 가 나오면 실패한다. 실패시키는 것은 수정 버전이 나온 high·critical advisory 뿐이다. 수정 버전이 아직 없는 advisory 는 경고로만 찍는다: 어떤 PR 로도 고칠 수 없는데 의존성 PR 을 전부 막기 때문이다. 대신 `audit.yml` 이 `audit` 라벨 이슈를 열어 두고, 수정 버전이 나온 날 수정 PR 을 연다. 그래서 PR 에서는 의존성 파일(`package.json`·`pnpm-lock.yaml`·`pnpm-workspace.yaml`)을 바꾼 PR 에서만 돌고, 나머지는 매일 06:00 KST 의 `audit.yml` 이 자동으로 고친다. 사람·에이전트는 아래 경우에만 손댄다.
+`audit`(`scripts/audit.ts`)은 수정 버전이 나온 high·critical advisory 중 그 변경이 새로 들여온 것으로만 실패한다. base 커밋(PR 은 base, main push 는 직전 커밋, 수동 실행은 main)에 이미 있던 advisory 는 경고로만 찍는다. 그것까지 막으면 하나라도 자동으로 못 고칠 때 나머지를 고치는 PR 까지 전부 멈춘다. 수정 버전이 아직 없는 advisory 는 경고로만 찍는다: 어떤 PR 로도 고칠 수 없는데 의존성 PR 을 전부 막기 때문이다. 대신 `audit.yml` 이 `audit` 라벨 이슈를 열어 두고, 수정 버전이 나온 날 수정 PR 을 연다. `audit` 은 의존성 파일(`package.json`·`pnpm-lock.yaml`·`pnpm-workspace.yaml`)이 base 와 다를 때만 돌고, 이미 있던 advisory 는 매일 06:00 KST 의 `audit.yml` 이 자동으로 고친다. 로컬의 `pnpm run audit` 은 `AUDIT_BASE` 를 주지 않으면 base 와 비교하지 않고 전부 검사한다. 사람·에이전트는 아래 경우에만 손댄다.
 
 1. **자동 수정을 먼저 본다** — 열린 `automation/audit-fix` PR 이 있으면 그 PR 이 머지되기를 기다린다. 없고 기다릴 수 없으면 `gh workflow run audit.yml` 로 바로 돌린다.
    완료: `automation/audit-fix` PR 이 열렸거나, `audit` 라벨 이슈가 열렸다.

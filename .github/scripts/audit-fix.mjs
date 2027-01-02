@@ -18,13 +18,26 @@ const run = (cmd, args) => spawnSync(cmd, args, { encoding: 'utf8', maxBuffer: 2
 
 const npmView = (spec, field) => {
   const { stdout } = run('npm', ['view', spec, field, '--json']);
-  return stdout.trim() ? JSON.parse(stdout) : null;
+  const result = stdout.trim() ? JSON.parse(stdout) : null;
+  // With --json, npm reports a range no release matches as an error object on stdout.
+  return result?.error ? null : result;
 };
 
+// A registry failure must not read as "no advisories": the workflow would close the open issue, or count a fix that
+// did nothing. Only a report with an `advisories` map counts as an answer.
 const audit = () => {
-  const { stdout } = run('pnpm', ['audit', '--prod', '--json']);
-  const { advisories = {} } = JSON.parse(stdout || '{}');
-  return Object.values(advisories).filter(a => LEVELS.has(a.severity));
+  let output = '';
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const { stdout, stderr } = run('pnpm', ['audit', '--prod', '--json']);
+    output = `${stdout}\n${stderr}`;
+    try {
+      const { advisories } = JSON.parse(stdout);
+      if (advisories) return Object.values(advisories).filter(a => LEVELS.has(a.severity));
+    } catch {
+      // Not JSON: fall through to the retry.
+    }
+  }
+  throw new Error(`pnpm audit gave no report\n${output.trim()}`);
 };
 
 // pnpm-workspace.yaml is edited as text so its comments survive.

@@ -20,11 +20,22 @@ const dropScopeMarkers = (html: string) =>
   });
 
 /**
+ * Astro inlines a component's bundled script when it is small and writes it to `_astro/` otherwise. The snapshot leaves
+ * `_astro/` out because minifiers spell the same code differently between releases (`3942645760` or `0xeb000000`), so
+ * the inlined ones are emptied too. Whether scripts still work is what the end-to-end tests check.
+ */
+const inlinedBundle = /(<script type="module">)[\s\S]*?(<\/script>)/g;
+
+/**
  * Strips build-specific noise that changes without the page changing: content-hashed asset names, Astro's scope
- * markers and whitespace. What is left is compared between two builds of a dependency update.
+ * markers, inlined script bundles and whitespace. What is left is compared between two builds of a dependency update.
  */
 export const normalizeOutput = (html: string) =>
-  dropScopeMarkers(html.replace(/\/_astro\/([^"'\s)]+?)\.[\w-]{8}(?:_[\w-]+)?\.(\w+)/g, '/_astro/$1.$2'))
+  dropScopeMarkers(
+    html
+      .replace(inlinedBundle, '$1$2')
+      .replace(/\/_astro\/([^"'\s)]+?)\.[\w-]{8}(?:_[\w-]+)?\.(\w+)/g, '/_astro/$1.$2'),
+  )
     .replace(/\s+/g, ' ')
     .replace(tableGap, '$1')
     .trim();

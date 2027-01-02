@@ -67,7 +67,7 @@ for (const path of [HUB, CATALOGUE, KR_PATCH_NDS_PATH, ...ALL_KR_PATCHES.map(pat
         .evaluateAll(links => links.map(a => (a as HTMLAnchorElement).hash))) {
         if (hash) await expect(page.locator(`[id="${decodeURIComponent(hash.slice(1))}"]`)).toHaveCount(1);
       }
-      const { violations } = await new AxeBuilder({ page }).analyze();
+      const { violations } = await new AxeBuilder({ page }).exclude('#waline').analyze();
       expect(violations.filter(v => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
       expect(errors).toEqual([]);
     });

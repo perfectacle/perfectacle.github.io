@@ -12,3 +12,8 @@ packageExtensions:
   '@astrojs/astro2tsx':
     dependencies:
       '@emnapi/runtime': ^1.11.3
+
+overrides:
+  # GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr have no fix in domutils 3. css-select 6 (via svgo) only uses domutils as its
+  # default adapter, and svgo passes its own. Drop once svgo moves to css-select 7.
+  css-select@6>domutils: 4.1.2
